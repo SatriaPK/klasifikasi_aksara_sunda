@@ -172,11 +172,18 @@ def main():
         'config': config['model']['svm']
     }
     
-    # Simpan model
+    # Extract timestamp dari preprocessing folder
     script_dir = Path(__file__).parent
     project_root = script_dir.parent
-    output_dir = project_root / "models"
-    model_path = save_model(model, scaler, str(output_dir), metadata)
+    preprocessing_folder_name = Path(preprocessing_output).name
+    timestamp = preprocessing_folder_name.replace("preprocessing_", "")
+    
+    # Simpan model dengan timestamp yang sama
+    model_output_dir = project_root / "output" / f"model_{timestamp}"
+    model_path = save_model(model, scaler, str(model_output_dir), metadata)
+    
+    print(f"\n✓ Model disimpan di: output/model_{timestamp}/")
+    print(f"  Matching dengan preprocessing: {preprocessing_folder_name}")
     
     print("\n" + "="*60)
     print("TRAINING SELESAI!")

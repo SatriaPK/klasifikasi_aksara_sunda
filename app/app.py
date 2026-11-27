@@ -16,9 +16,46 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
 
 # Initialize predictor (load models at startup)
-MODEL_DIR = Path(__file__).parent.parent / "models"
+def get_latest_model_dir():
+    """Cari folder model_* terbaru dari output"""
+    project_root = Path(__file__).parent.parent
+    output_dir = project_root / "output"
+    
+    if not output_dir.exists():
+        # Fallback ke models/ lama jika ada
+        old_model_dir = project_root / "models"
+        if old_model_dir.exists():
+            return old_model_dir
+        return None
+    
+    # Cari folder model_* terbaru
+    model_folders = sorted(
+        [d for d in output_dir.iterdir() 
+         if d.is_dir() and d.name.startswith("model_")],
+        key=lambda x: x.stat().st_mtime,
+        reverse=True
+    )
+    
+    if model_folders:
+        model_dir = model_folders[0]
+        # Verifikasi file model ada
+        if (model_dir / "svm_model.pkl").exists():
+            return model_dir
+    
+    # Fallback ke models/ lama
+    old_model_dir = project_root / "models"
+    if old_model_dir.exists() and (old_model_dir / "svm_model.pkl").exists():
+        return old_model_dir
+    
+    return None
+
+MODEL_DIR = get_latest_model_dir()
 CONFIG_PATH = Path(__file__).parent.parent / "config" / "config.yaml"
 
+if MODEL_DIR is None:
+    raise FileNotFoundError("Model tidak ditemukan! Jalankan training terlebih dahulu.")
+
+print(f"Loading model from: {MODEL_DIR}")
 print("Loading models...")
 predictor = PredictorPipeline(MODEL_DIR, CONFIG_PATH)
 print("Models loaded successfully!")

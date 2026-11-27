@@ -222,24 +222,28 @@ def main():
     # Evaluasi
     results = evaluate_model(model, X_test, y_test)
     
-    # Save confusion matrix plot
+    # Extract timestamp dari preprocessing folder
     script_dir = Path(__file__).parent
     project_root = script_dir.parent
-    output_dir = project_root / "output" / "evaluation"
-    output_dir.mkdir(parents=True, exist_ok=True)
+    preprocessing_folder_name = Path(preprocessing_output).name
+    timestamp = preprocessing_folder_name.replace("preprocessing_", "")
     
-    cm_plot_path = output_dir / "confusion_matrix.png"
+    # Save evaluation dengan timestamp yang sama
+    eval_output_dir = project_root / "output" / f"evaluation_{timestamp}"
+    eval_output_dir.mkdir(parents=True, exist_ok=True)
+    
+    cm_plot_path = eval_output_dir / "confusion_matrix.png"
     save_confusion_matrix_plot(results['confusion_matrix'], metadata['classes'], cm_plot_path)
     
-    # Export ke Excel
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    excel_path = output_dir / f"evaluation_results_{timestamp}.xlsx"
+    # Export ke Excel (tidak perlu timestamp di filename lagi)
+    excel_path = eval_output_dir / "evaluation_results.xlsx"
     export_to_excel(results, metadata, excel_path)
     
     print("\n" + "="*60)
     print("EVALUATION SELESAI!")
     print("="*60)
-    print(f"Output directory: {output_dir}")
+    print(f"Output directory: output/evaluation_{timestamp}/")
+    print(f"  Matching dengan preprocessing: {preprocessing_folder_name}")
 
 
 if __name__ == "__main__":
