@@ -57,6 +57,10 @@ class ContourProcessor:
     def create_contour_mask(self, image_shape: Tuple, contour) -> np.ndarray:
         mask = np.zeros(image_shape[:2], dtype=np.uint8)
         
+        if contour is not None:
+            cv2.drawContours(mask, [contour], -1, 255, -1)
+        
+        return mask
 
     # Fungsi untuk memvisualisasikan kontur pada gambar
     def visualize_contours(self, image: np.ndarray, contours: List) -> np.ndarray:
@@ -118,8 +122,3 @@ class ImageMasking:
         result = np.full_like(cropped, 255)
         result[cropped_mask > 0] = cropped[cropped_mask > 0]
         return result
-
-        if contour is not None:
-            cv2.drawContours(mask, [contour], -1, 255, -1)
-        
-        return mask
