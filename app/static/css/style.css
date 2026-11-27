@@ -1,0 +1,271 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #ffffff;
+    color: #000000;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    max-width: 600px;
+    width: 100%;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #000000;
+}
+
+h1 {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 12px;
+    background: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.tab-btn:hover {
+    background: #f0f0f0;
+}
+
+.tab-btn.active {
+    background: #000000;
+    color: #ffffff;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.canvas-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+#drawCanvas {
+    border: 2px solid #000000;
+    cursor: crosshair;
+    background: #ffffff;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 10px;
+    border: 1px solid #000000;
+}
+
+.stroke-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#strokeWidth {
+    width: 100px;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: #000000;
+    color: #ffffff;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.btn-primary:hover {
+    background: #333333;
+}
+
+.btn-secondary {
+    padding: 10px 20px;
+    background: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+    background: #000000;
+    color: #ffffff;
+}
+
+.upload-area {
+    border: 2px dashed #000000;
+    padding: 60px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.upload-area:hover {
+    background: #f0f0f0;
+}
+
+#preview-container {
+    text-align: center;
+}
+
+#preview {
+    max-width: 100%;
+    max-height: 300px;
+    border: 2px solid #000000;
+    margin-bottom: 20px;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    border: 2px solid #000000;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 20px;
+    border: 4px solid #f0f0f0;
+    border-top: 4px solid #000000;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.result {
+    text-align: center;
+    padding: 30px;
+    border: 2px solid #000000;
+}
+
+.result h2 {
+    margin-bottom: 20px;
+    font-size: 20px;
+}
+
+.predicted-class {
+    font-size: 48px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.confidence-container {
+    margin-bottom: 30px;
+}
+
+.confidence-bar {
+    width: 100%;
+    height: 30px;
+    background: #ffffff;
+    border: 2px solid #000000;
+    margin-bottom: 10px;
+}
+
+.confidence-fill {
+    height: 100%;
+    background: #000000;
+    transition: width 0.5s;
+}
+
+#confidenceText {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.top3 {
+    text-align: left;
+    margin-bottom: 20px;
+    padding: 20px;
+    border: 1px solid #000000;
+}
+
+.top3 h3 {
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.top3-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.top3-item:last-child {
+    border-bottom: none;
+}
+
+.top3-class {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.top3-confidence {
+    font-size: 14px;
+}
+
+.error {
+    text-align: center;
+    padding: 30px;
+    border: 2px solid #000000;
+    background: #f0f0f0;
+}
+
+.error p {
+    margin-bottom: 20px;
+    color: #cc0000;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 10px;
+    }
+    
+    h1 {
+        font-size: 20px;
+    }
+    
+    #drawCanvas {
+        width: 100%;
+        height: auto;
+    }
+}
