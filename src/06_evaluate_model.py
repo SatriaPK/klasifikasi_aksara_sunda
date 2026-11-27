@@ -29,7 +29,7 @@ def load_model_and_data(model_dir: str, data_dir: str):
     
     # Load test data
     X_test = np.load(data_path / 'X_test.npy')
-    y_test = np.load(data_path / 'y_test.npy')
+    y_test = np.load(data_path / 'y_test.npy', allow_pickle=True)  # Tambahkan allow_pickle=True
     
     print("Model dan data loaded")
     print(f"  Test samples: {len(X_test)}")
@@ -160,7 +160,10 @@ def export_to_excel(results, metadata, output_path):
 
 # Fungsi untuk mendapatkan folder preprocessing terbaru
 def get_latest_preprocessing_folder():
-    output_dir = Path("output")
+    script_dir = Path(__file__).parent
+    project_root = script_dir.parent
+    output_dir = project_root / "output"
+    
     if not output_dir.exists():
         return None
     
@@ -185,32 +188,31 @@ def main():
     print("="*60)
     
     # Input paths
-    model_dir = "models"
+    script_dir = Path(__file__).parent
+    project_root = script_dir.parent
+    model_dir = project_root / "models"
     
     # Coba ambil folder preprocessing terbaru otomatis
     latest_folder = get_latest_preprocessing_folder()
     
     if latest_folder:
-        print(f"\nDitemukan folder preprocessing terbaru: {latest_folder.name}")
-        use_latest = input("Gunakan folder ini? (Y/n): ").strip().lower()
-        
-        if use_latest == '' or use_latest == 'y':
-            preprocessing_output = str(latest_folder)
-        else:
-            preprocessing_output = input("Masukkan path ke folder hasil preprocessing: ").strip()
+        print(f"\nMenggunakan folder preprocessing: {latest_folder.name}")
+        preprocessing_output = str(latest_folder)
     else:
-        print("\nFolder preprocessing tidak ditemukan di output/")
-        preprocessing_output = input("Masukkan path ke folder hasil preprocessing (misal: output/preprocessing_20241127_120000): ").strip()
+        print("\nError: Folder preprocessing tidak ditemukan di output/")
+        print("Jalankan 02_preprocessing.py dan 04_feature_fusion.py terlebih dahulu.")
+        return
     
     data_dir = Path(preprocessing_output) / "processed_data"
     
-    if not Path(model_dir).exists():
+    if not model_dir.exists():
         print(f"Error: {model_dir} tidak ditemukan!")
         print("Jalankan 05_train_model.py terlebih dahulu.")
         return
     
     if not data_dir.exists():
         print(f"Error: {data_dir} tidak ditemukan!")
+        print("Jalankan 04_feature_fusion.py terlebih dahulu.")
         return
     
     # Load model dan data
@@ -221,7 +223,9 @@ def main():
     results = evaluate_model(model, X_test, y_test)
     
     # Save confusion matrix plot
-    output_dir = Path("output") / "evaluation"
+    script_dir = Path(__file__).parent
+    project_root = script_dir.parent
+    output_dir = project_root / "output" / "evaluation"
     output_dir.mkdir(parents=True, exist_ok=True)
     
     cm_plot_path = output_dir / "confusion_matrix.png"

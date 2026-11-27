@@ -11,7 +11,11 @@ from sklearn.model_selection import train_test_split
 from tqdm import tqdm
 
 # Fungsi untuk load konfigurasi dari file YAML
-def load_config(config_path: str = "config/config.yaml"):
+def load_config(config_path: str = None):
+    if config_path is None:
+        # Gunakan absolute path berdasarkan lokasi script
+        script_dir = Path(__file__).parent
+        config_path = script_dir.parent / "config" / "config.yaml"
     with open(config_path, 'r') as f:
         config = yaml.safe_load(f)
     return config
@@ -81,23 +85,26 @@ def main():
     # Load konfigurasi
     config = load_config()
     
-    # Path
-    raw_data_path = "data/raw"
-    output_path = "data/split"
+    # Path - gunakan absolute path
+    script_dir = Path(__file__).parent
+    project_root = script_dir.parent
+    raw_data_path = project_root / "data" / "raw"
+    output_path = project_root / "data" / "split"
     
     # Parameter splitting
     test_size = config['splitting']['test_size']
     random_seed = config['splitting']['random_seed']
     
     # Validasi path
-    if not Path(raw_data_path).exists():
+    if not raw_data_path.exists():
         print(f"Error: Folder {raw_data_path} tidak ditemukan!")
+        print(f"Path lengkap yang dicari: {raw_data_path.absolute()}")
         print("Silakan letakkan dataset Anda di folder data/raw/")
         print("Struktur: data/raw/kelas1/, data/raw/kelas2/, dst.")
         return
     
     # Split dataset
-    split_dataset(raw_data_path, output_path, test_size, random_seed)
+    split_dataset(str(raw_data_path), str(output_path), test_size, random_seed)
 
 
 if __name__ == "__main__":

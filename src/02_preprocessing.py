@@ -21,7 +21,11 @@ from utils.contour import ContourProcessor, ImageMasking
 from utils.skeleton import SkeletonProcessor
 
 # Fungsi untuk load konfigurasi dari file YAML
-def load_config(config_path: str = "config/config.yaml"):
+def load_config(config_path: str = None):
+    if config_path is None:
+        # Gunakan absolute path berdasarkan lokasi script
+        script_dir = Path(__file__).parent
+        config_path = script_dir.parent / "config" / "config.yaml"
     with open(config_path, 'r') as f:
         config = yaml.safe_load(f)
     return config
@@ -134,7 +138,11 @@ def main():
     
     config = load_config()
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_base_path = f"output/preprocessing_{timestamp}"
+    
+    # Gunakan absolute path
+    script_dir = Path(__file__).parent
+    project_root = script_dir.parent
+    output_base_path = project_root / "output" / f"preprocessing_{timestamp}"
     
     print(f"\nOutput akan disimpan di: {output_base_path}\n")
     
@@ -143,23 +151,23 @@ def main():
     save_config_to_json(config, output_base)
     
     # Preprocess train data
-    train_path = "data/split/train"
-    if Path(train_path).exists():
+    train_path = project_root / "data" / "split" / "train"
+    if train_path.exists():
         train_output = output_base / "train"
-        preprocess_dataset(train_path, train_output, config, "train")
+        preprocess_dataset(str(train_path), train_output, config, "train")
     else:
         print(f"Warning: {train_path} tidak ditemukan.")
     
     # Preprocess test data (tanpa augmentasi)
-    test_path = "data/split/test"
-    if Path(test_path).exists():
+    test_path = project_root / "data" / "split" / "test"
+    if test_path.exists():
         test_config = config.copy()
         for key in test_config['augmentation']:
             if key.startswith('enable_'):
                 test_config['augmentation'][key] = False
         
         test_output = output_base / "test"
-        preprocess_dataset(test_path, test_output, test_config, "test")
+        preprocess_dataset(str(test_path), test_output, test_config, "test")
     else:
         print(f"Warning: {test_path} tidak ditemukan.")
     

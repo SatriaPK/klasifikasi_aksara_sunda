@@ -11,12 +11,12 @@ splitting:
 augmentation:
   # Toggle augmentasi (true/false)
   enable_rotation: true
-  enable_shift: true
-  enable_zoom_in: true
-  enable_zoom_out: true
-  enable_shear: true
-  enable_dilation: true
-  enable_erosion: true
+  enable_shift: false
+  enable_zoom_in: false
+  enable_zoom_out: false
+  enable_shear: false
+  enable_dilation: false
+  enable_erosion: false
   enable_contrast: true
   
   # Parameter Rotasi
@@ -133,9 +133,9 @@ model:
   
   # SVM Parameters
   svm:
-    kernel: "rbf"  # "linear", "poly", "rbf", "sigmoid"
-    C: 1.0
-    gamma: "scale"  # "scale", "auto", atau nilai float
+    kernel: "linear"  # "linear", "poly", "rbf", "sigmoid"
+    C: 1.5
+    gamma: "auto"  # "scale", "auto", atau nilai float
     class_weight: "balanced"  # "balanced" atau null
     max_iter: -1
     random_state: 42

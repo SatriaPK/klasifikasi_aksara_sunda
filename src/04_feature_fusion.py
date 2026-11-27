@@ -12,7 +12,11 @@ from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler
 
 
 # Fungsi untuk load konfigurasi dari file YAML
-def load_config(config_path: str = "config/config.yaml"):
+def load_config(config_path: str = None):
+    if config_path is None:
+        # Gunakan absolute path berdasarkan lokasi script
+        script_dir = Path(__file__).parent
+        config_path = script_dir.parent / "config" / "config.yaml"
     with open(config_path, 'r') as f:
         config = yaml.safe_load(f)
     return config
@@ -98,7 +102,10 @@ def save_processed_data(X_train, y_train, X_test, y_test, scaler, feature_column
 
 # Fungsi untuk mendapatkan folder preprocessing terbaru
 def get_latest_preprocessing_folder():
-    output_dir = Path("output")
+    script_dir = Path(__file__).parent
+    project_root = script_dir.parent
+    output_dir = project_root / "output"
+    
     if not output_dir.exists():
         return None
     
@@ -129,22 +136,20 @@ def main():
     latest_folder = get_latest_preprocessing_folder()
     
     if latest_folder:
-        print(f"\nDitemukan folder preprocessing terbaru: {latest_folder.name}")
-        use_latest = input("Gunakan folder ini? (Y/n): ").strip().lower()
-        
-        if use_latest == '' or use_latest == 'y':
-            preprocessing_output = str(latest_folder)
-        else:
-            preprocessing_output = input("Masukkan path ke folder hasil preprocessing: ").strip()
+        print(f"\nMenggunakan folder preprocessing: {latest_folder.name}")
+        preprocessing_output = str(latest_folder)
     else:
-        print("\nFolder preprocessing tidak ditemukan di output/")
-        preprocessing_output = input("Masukkan path ke folder hasil preprocessing (misal: output/preprocessing_20241127_120000): ").strip()
+        print("\nError: Folder preprocessing tidak ditemukan di output/")
+        print("Jalankan 02_preprocessing.py terlebih dahulu.")
+        return
     
     train_features_path = Path(preprocessing_output) / "features_train.csv"
     test_features_path = Path(preprocessing_output) / "features_test.csv"
     
     if not train_features_path.exists() or not test_features_path.exists():
         print(f"Error: File fitur tidak ditemukan!")
+        print(f"  Expected: {train_features_path}")
+        print(f"  Expected: {test_features_path}")
         print("Jalankan 03_feature_extraction.py terlebih dahulu.")
         return
     

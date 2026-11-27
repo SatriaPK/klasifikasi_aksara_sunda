@@ -21,7 +21,11 @@ from utils.skeleton import SkeletonProcessor
 
 
 # Fungsi untuk load konfigurasi dari file YAML
-def load_config(config_path: str = "config/config.yaml"):
+def load_config(config_path: str = None):
+    if config_path is None:
+        # Gunakan absolute path berdasarkan lokasi script
+        script_dir = Path(__file__).parent
+        config_path = script_dir.parent / "config" / "config.yaml"
     with open(config_path, 'r') as f:
         config = yaml.safe_load(f)
     return config
@@ -303,7 +307,10 @@ def extract_features_from_folder(masked_folder: Path, skeleton_folder: Path,
 
 # Fungsi untuk mendapatkan folder preprocessing terbaru
 def get_latest_preprocessing_folder():
-    output_dir = Path("output")
+    script_dir = Path(__file__).parent
+    project_root = script_dir.parent
+    output_dir = project_root / "output"
+    
     if not output_dir.exists():
         return None
     
