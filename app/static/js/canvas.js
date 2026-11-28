@@ -127,34 +127,51 @@ function handleFile(file) {
             preview.src = e.target.result;
             uploadArea.style.display = 'none';
             previewContainer.style.display = 'block';
-
+        };
+        reader.readAsDataURL(file);
+    }
+}
 
 // Prediction functions
 function predictCanvas() {
+    console.log('predictCanvas called');
     const dataURL = canvas.toDataURL('image/png');
     predict(dataURL, 'canvas');
 }
 
 function predictUpload() {
+    console.log('predictUpload called');
     const dataURL = preview.src;
     predict(dataURL, 'upload');
 }
 
 function predict(imageData, type) {
+    console.log('predict called with type:', type);
     showLoading();
     
     const formData = new FormData();
     
     if (type === 'canvas') {
         formData.append('image', imageData);
+        console.log('Sending canvas prediction request...');
         fetch('/predict/canvas', {
             method: 'POST',
             body: formData
         })
-        .then(response => response.json())
-        .then(data => displayResult(data))
-        .catch(error => showError('Error: ' + error.message));
+        .then(response => {
+            console.log('Response received:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Data received:', data);
+            displayResult(data);
+        })
+        .catch(error => {
+            console.error('Error in canvas prediction:', error);
+            showError('Error: ' + error.message);
+        });
     } else {
+        console.log('Sending upload prediction request...');
         fetch(imageData)
             .then(res => res.blob())
             .then(blob => {
@@ -164,13 +181,23 @@ function predict(imageData, type) {
                     body: formData
                 });
             })
-            .then(response => response.json())
-            .then(data => displayResult(data))
-            .catch(error => showError('Error: ' + error.message));
+            .then(response => {
+                console.log('Response received:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Data received:', data);
+                displayResult(data);
+            })
+            .catch(error => {
+                console.error('Error in upload prediction:', error);
+                showError('Error: ' + error.message);
+            });
     }
 }
 
 function showLoading() {
+    console.log('showLoading called');
     document.getElementById('loading').style.display = 'block';
     document.getElementById('result').style.display = 'none';
     document.getElementById('error').style.display = 'none';
@@ -178,18 +205,22 @@ function showLoading() {
 }
 
 function hideLoading() {
+    console.log('hideLoading called');
     document.getElementById('loading').style.display = 'none';
     document.getElementById('predictBtn').disabled = false;
 }
 
 function displayResult(data) {
+    console.log('displayResult called with data:', data);
     hideLoading();
     
     if (!data.success) {
+        console.error('Prediction failed:', data.error);
         showError(data.error);
         return;
     }
     
+    console.log('Displaying prediction:', data.predicted_class, 'confidence:', data.confidence);
     document.getElementById('predictedClass').textContent = data.predicted_class;
     
     const confidence = (data.confidence * 100).toFixed(1);
@@ -210,28 +241,27 @@ function displayResult(data) {
     });
     
     document.getElementById('result').style.display = 'block';
+    console.log('Result displayed successfully');
 }
 
 function showError(message) {
+    console.error('showError called:', message);
     hideLoading();
     document.getElementById('errorMessage').textContent = message;
     document.getElementById('error').style.display = 'block';
 }
 
 function hideResult() {
+    console.log('hideResult called');
     document.getElementById('result').style.display = 'none';
     document.getElementById('error').style.display = 'none';
 }
 
 function tryAgain() {
+    console.log('tryAgain called');
     hideResult();
     clearCanvas();
     uploadArea.style.display = 'block';
     previewContainer.style.display = 'none';
     fileInput.value = '';
-}
-
-        };
-        reader.readAsDataURL(file);
-    }
 }

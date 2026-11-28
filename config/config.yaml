@@ -131,7 +131,10 @@ feature_fusion:
 model:
   classifier: "svm"
   
-  # SVM Parameters
+  # Device Configuration
+  device: "auto"  # "cpu", "cuda", "auto" (auto will use CUDA if available)
+  
+  # SVM Parameters (digunakan jika grid_search.enable = false)
   svm:
     kernel: "linear"  # "linear", "poly", "rbf", "sigmoid"
     C: 1.5
@@ -139,6 +142,21 @@ model:
     class_weight: "balanced"  # "balanced" atau null
     max_iter: -1
     random_state: 42
+  
+  # Grid Search Configuration
+  grid_search:
+    enable: true              # Toggle: true = grid search, false = single parameter
+    cv_folds: 3                # Number of cross-validation folds (3-10)
+    scoring: "accuracy"        # Metric: "accuracy", "f1_weighted", "precision_weighted"
+    n_jobs: -1                 # CPU cores: -1 = all cores, 1 = single core
+    verbose: 2                 # Verbosity level: 0 = silent, 1 = minimal, 2 = detailed
+    
+    # Parameter grid untuk tuning (hanya digunakan jika enable = true)
+    param_grid:
+      C: [1, 10, 100]                      # Regularization parameter
+      gamma: ["scale", 0.01, 0.1]          # Kernel coefficient
+      # kernel: ["rbf", "linear"]          # Uncomment untuk test multiple kernels
+      # degree: [2, 3, 4]                  # Uncomment jika kernel = "poly"
 
 # EVALUATION CONFIGURATION
 evaluation:

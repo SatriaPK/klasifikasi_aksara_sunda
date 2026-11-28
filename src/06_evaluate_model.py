@@ -86,7 +86,7 @@ def save_confusion_matrix_plot(cm, classes, output_path):
     plt.tight_layout()
     plt.savefig(output_path, dpi=300, bbox_inches='tight')
     plt.close()
-    print(f"✓ Confusion matrix plot saved: {output_path}")
+    print(f"Confusion matrix plot saved: {output_path}")
 
 
 # Export hasil evaluasi ke Excel
@@ -190,7 +190,6 @@ def main():
     # Input paths
     script_dir = Path(__file__).parent
     project_root = script_dir.parent
-    model_dir = project_root / "models"
     
     # Coba ambil folder preprocessing terbaru otomatis
     latest_folder = get_latest_preprocessing_folder()
@@ -202,6 +201,19 @@ def main():
         print("\nError: Folder preprocessing tidak ditemukan di output/")
         print("Jalankan 02_preprocessing.py dan 04_feature_fusion.py terlebih dahulu.")
         return
+    
+    # Extract timestamp dari preprocessing folder untuk cari model matching
+    preprocessing_folder_name = Path(preprocessing_output).name
+    timestamp = preprocessing_folder_name.replace("preprocessing_", "")
+    
+    # Cari model dengan timestamp yang sama
+    model_dir = project_root / "output" / f"model_{timestamp}"
+    
+    # Fallback ke models/ lama jika tidak ada
+    if not model_dir.exists():
+        print(f"\nWarning: {model_dir} tidak ditemukan.")
+        print("Mencari di folder models/ lama...")
+        model_dir = project_root / "models"
     
     data_dir = Path(preprocessing_output) / "processed_data"
     
@@ -215,9 +227,11 @@ def main():
         print("Jalankan 04_feature_fusion.py terlebih dahulu.")
         return
     
+    print(f"Model directory: {model_dir}")
+    
     # Load model dan data
     print("\nMemuat model dan data...")
-    model, X_test, y_test, metadata = load_model_and_data(model_dir, data_dir)
+    model, X_test, y_test, metadata = load_model_and_data(str(model_dir), data_dir)
     
     # Evaluasi
     results = evaluate_model(model, X_test, y_test)
