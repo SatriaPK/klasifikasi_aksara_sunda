@@ -80,6 +80,30 @@ thresholding:
     lower_bound: [0, 0, 0]
     upper_bound: [180, 255, 100]
 
+# IMAGE CLEANING CONFIGURATION
+cleaning:
+  enable: true  # Toggle cleaning on/off
+  
+  # Border Line Removal
+  remove_border_lines: true
+  border_margin: 15  # Pixels from edge to consider as border
+  min_line_length_ratio: 0.5  # Minimum line length as ratio of image dimension (0.5 = 50%)
+  
+  # Thin Line Removal
+  remove_thin_lines: true
+  max_line_thickness: 3  # Maximum thickness to remove (in pixels)
+  
+  # Edge Component Removal
+  edge_component_removal: true
+  min_component_area: 50  # Minimum area to keep (in pixels)
+  
+  # Aspect Ratio Filtering
+  aspect_ratio_filtering: true
+  max_aspect_ratio: 10  # Maximum width/height ratio (10:1)
+  
+  # Advanced Noise Removal
+  advanced_noise_removal: true
+
 # CONTOUR CONFIGURATION
 contour:
   min_area: 100  # Area minimum kontur untuk dipertimbangkan
@@ -136,16 +160,16 @@ model:
   
   # SVM Parameters (digunakan jika grid_search.enable = false)
   svm:
-    kernel: "linear"  # "linear", "poly", "rbf", "sigmoid"
-    C: 1.5
-    gamma: "auto"  # "scale", "auto", atau nilai float
+    kernel: "rbf"  # "linear", "poly", "rbf", "sigmoid"
+    C: 5.0
+    gamma: "scale"  # "scale", "auto", atau nilai float
     class_weight: "balanced"  # "balanced" atau null
     max_iter: -1
     random_state: 42
   
   # Grid Search Configuration
   grid_search:
-    enable: true              # Toggle: true = grid search, false = single parameter
+    enable: false              # Toggle: true = grid search, false = single parameter
     cv_folds: 3                # Number of cross-validation folds (3-10)
     scoring: "accuracy"        # Metric: "accuracy", "f1_weighted", "precision_weighted"
     n_jobs: -1                 # CPU cores: -1 = all cores, 1 = single core
@@ -166,5 +190,6 @@ evaluation:
 # GENERAL CONFIGURATION
 general:
   random_seed: 42
-  n_jobs: -1  # Jumlah core CPU (-1 = semua core)
+  n_jobs: -1  # CPU cores: -1 = all cores, 1 = single core, N = specific cores
+  use_multiprocessing: true  # Enable/disable parallel processing
   verbose: true
