@@ -44,7 +44,7 @@ def save_config_to_json(config: dict, output_path: Path):
 # Fungsi untuk memproses satu gambar melalui seluruh pipeline
 def process_image_pipeline(image_path: Path, class_name: str, output_base: Path, 
                            augmentor, segmentor, thresholder, cleaner, contour_processor, 
-                           masker, skeleton_processor, threshold_method: str):
+                           masker, skeleton_processor, threshold_method: str, config: dict):
     image = cv2.imread(str(image_path))
     if image is None:
         print(f"  Error: Tidak dapat membaca {image_path}")
@@ -74,14 +74,21 @@ def process_image_pipeline(image_path: Path, class_name: str, output_base: Path,
             thresh_output_path.mkdir(parents=True, exist_ok=True)
             cv2.imwrite(str(thresh_output_path / f"{full_name}.png"), thresholded)
             
-            # 3.5. Cleaning (NEW!)
-            cleaned, _ = cleaner.clean_image(thresholded)
-            clean_output_path = output_base / "3.5_cleaned" / class_name
-            clean_output_path.mkdir(parents=True, exist_ok=True)
-            cv2.imwrite(str(clean_output_path / f"{full_name}.png"), cleaned)
+            # 3.5. Cleaning (conditional based on config)
+            if config['cleaning'].get('enable', True):
+                cleaned, _ = cleaner.clean_image(thresholded)
+                clean_output_path = output_base / "3.5_cleaned" / class_name
+                clean_output_path.mkdir(parents=True, exist_ok=True)
+                cv2.imwrite(str(clean_output_path / f"{full_name}.png"), cleaned)
+                
+                # Use cleaned image for contour
+                image_for_contour = cleaned
+            else:
+                # Skip cleaning, use thresholded directly
+                image_for_contour = thresholded
             
-            # 4. Kontur (gunakan cleaned image)
-            contours, mask, contour_vis = contour_processor.process_image(cleaned, aug_img)
+            # 4. Kontur (gunakan appropriate image)
+            contours, mask, contour_vis = contour_processor.process_image(image_for_contour, aug_img)
             contour_output_path = output_base / "4_contour_visual" / class_name
             contour_output_path.mkdir(parents=True, exist_ok=True)
             cv2.imwrite(str(contour_output_path / f"{full_name}.png"), contour_vis)
@@ -137,7 +144,7 @@ def preprocess_dataset(split_path: str, output_base_path: str, config: dict, spl
             process_image_pipeline(
                 img_file, class_name, output_base, 
                 augmentor, segmentor, thresholder, cleaner, contour_processor, 
-                masker, skeleton_processor, threshold_method
+                masker, skeleton_processor, threshold_method, config
             )
     
     print(f"\nPreprocessing {split_type} selesai!")
@@ -158,10 +165,11 @@ def process_single_image_wrapper(args):
         skeleton_processor = SkeletonProcessor(config['skeleton'])
         
         # Process image menggunakan existing pipeline
+        # Pass config untuk conditional cleaning
         process_image_pipeline(
             image_path, class_name, output_base,
             augmentor, segmentor, thresholder, cleaner, contour_processor,
-            masker, skeleton_processor, threshold_method
+            masker, skeleton_processor, threshold_method, config
         )
         
         return (True, image_path.stem, None)

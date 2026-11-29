@@ -76,7 +76,8 @@ class ImageCleaning:
         # Morphological opening: erode then dilate
         opened = cv2.morphologyEx(binary_image, cv2.MORPH_OPEN, kernel, iterations=1)
         
-    # Fungsi untuk menghapus komponen kecil yang dekat dengan tepi gambar
+        return opened  # FIX: Missing return statement!
+    
     def remove_edge_components(self, binary_image: np.ndarray) -> np.ndarray:
         if not self.config.get('edge_component_removal', True):
             return binary_image
